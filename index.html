@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Cambia el tono de una canción sin cambiar su velocidad. Accesible con lector de pantalla y teclado. Todo se procesa en tu dispositivo.">
+  <title>Cambiar tono de canción</title>
+  <meta name="theme-color" content="#0b3a7e">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Cambiar tono">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="iconos/icono.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="iconos/apple-touch-icon.png">
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+  <main>
+    <h1>Cambiar tono de canción</h1>
+
+    <div class="grupo">
+      <label for="archivo">Subir canción (MP3, WAV, M4A u OGG)</label>
+      <input type="file" id="archivo" accept="audio/*,.mp3,.wav,.m4a,.ogg">
+    </div>
+
+    <form id="form-tono" class="grupo" novalidate>
+      <label for="semitonos">Semitonos (positivo sube, negativo baja)</label>
+      <p id="ayuda-semitonos" class="ayuda">Número entero de -12 a 12. Presiona Enter o el botón Aplicar tono.</p>
+      <div class="fila">
+        <input type="text" id="semitonos" name="semitonos" value="0"
+               autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+               maxlength="3" aria-describedby="ayuda-semitonos">
+        <button type="submit" id="btn-aplicar">Aplicar tono</button>
+      </div>
+    </form>
+
+    <div class="grupo">
+      <button type="button" id="btn-reproducir" aria-label="Reproducir">Reproducir</button>
+      <button type="button" id="btn-inicio">Reproducir desde el inicio</button>
+      <button type="button" id="btn-wav">Exportar WAV</button>
+      <button type="button" id="btn-mp3">Exportar MP3</button>
+    </div>
+
+    <!-- Regiones de anuncios: existen desde el inicio (vacías) para que los lectores las registren. -->
+    <div id="estado" class="mensaje" role="status" aria-live="polite" aria-atomic="true"></div>
+    <div id="alerta" class="mensaje error" role="alert" aria-live="assertive" aria-atomic="true"></div>
+  </main>
+
+  <audio id="reproductor" preload="auto"></audio>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

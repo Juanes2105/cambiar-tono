@@ -1,0 +1,119 @@
+/* Colores con contraste AAA (≥ 7:1) sobre el fondo claro. */
+:root {
+  --fondo: #ffffff;
+  --texto: #111111;
+  --boton: #0b3a7e;      /* azul oscuro: 10.7:1 con blanco */
+  --boton-texto: #ffffff;
+  --error: #8a0000;      /* 10:1 sobre blanco */
+  --foco: #000000;
+  --foco-halo: #ffd400;
+}
+
+* { box-sizing: border-box; }
+
+html { font-size: 125%; } /* 20 px base; respeta el zoom del usuario */
+
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  line-height: 1.5;
+}
+
+main {
+  max-width: 32rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+h1 { font-size: 1.8rem; line-height: 1.2; margin: 0 0 1.5rem; }
+
+.grupo { display: flex; flex-direction: column; gap: 1rem; margin-bottom: 2rem; }
+.fila  { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+
+label { font-weight: 700; font-size: 1.1rem; }
+.ayuda { margin: -0.5rem 0 0; font-size: 1rem; }
+
+button, input[type="text"] {
+  font: inherit;
+  font-size: 1.1rem;
+  min-height: 3.2rem;    /* ≥ 48 px (64 px con base 20 px) */
+  min-width: 3.2rem;
+  border-radius: 0.4rem;
+}
+
+input[type="text"] {
+  width: 6rem;
+  padding: 0.4rem 0.6rem;
+  border: 3px solid var(--texto);
+  background: #fff;
+  color: var(--texto);
+  font-size: 1.4rem;
+  text-align: center;
+}
+input[aria-invalid="true"] { border-color: var(--error); border-width: 4px; }
+
+button {
+  padding: 0.6rem 1.2rem;
+  border: 3px solid var(--boton);
+  background: var(--boton);
+  color: var(--boton-texto);
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+}
+#btn-aplicar { flex: 1; }
+
+/* Desactivado: sigue enfocable (aria-disabled) y legible para baja visión. */
+button[aria-disabled="true"] {
+  background: #e6e6e6;
+  color: #3d3d3d;          /* 9.4:1 sobre #e6e6e6 */
+  border: 3px dashed #3d3d3d;
+  cursor: not-allowed;
+}
+
+/* Foco muy visible: anillo negro grueso + halo amarillo. */
+:focus-visible, button:focus, input:focus {
+  outline: 5px solid var(--foco);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 11px var(--foco-halo);
+}
+
+.mensaje { font-size: 1.1rem; font-weight: 700; min-height: 1.5em; margin: 0 0 0.5rem; }
+.error   { color: var(--error); }
+
+/* Selector de archivo nativo (el más fiable con lectores de pantalla), con botón grande. */
+input[type="file"] {
+  font: inherit;
+  font-size: 1.1rem;
+  width: 100%;
+  min-height: 3.2rem;
+  padding: 0.3rem;
+  border: 3px solid var(--texto);
+  border-radius: 0.4rem;
+  background: #fff;
+  color: var(--texto);
+  cursor: pointer;
+}
+input[type="file"]::file-selector-button {
+  font: inherit;
+  font-weight: 700;
+  min-height: 2.6rem;
+  margin-right: 0.8rem;
+  padding: 0.4rem 1rem;
+  border: 0;
+  border-radius: 0.3rem;
+  background: var(--boton);
+  color: var(--boton-texto);
+  cursor: pointer;
+}
+
+@media (forced-colors: active) {
+  button[aria-disabled="true"] { border-style: dashed; color: GrayText; }
+  :focus-visible, button:focus, input:focus { outline: 5px solid Highlight; box-shadow: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}

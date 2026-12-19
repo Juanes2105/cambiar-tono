@@ -1,0 +1,21 @@
+{
+  "name": "cambiar-tono",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "vite --open",
+    "dev": "vite",
+    "test": "vite build && node test/fixtures.cjs && node test/run-e2e.cjs && node test/pwa.cjs",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@breezystack/lamejs": "^1.2.7",
+    "soundtouchjs": "^0.3.0"
+  },
+  "devDependencies": {
+    "axe-core": "^4.14.1",
+    "vite": "^8.4.4"
+  }
+}
