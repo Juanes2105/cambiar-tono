@@ -20,8 +20,10 @@
     <h1>Cambiar tono de canción</h1>
 
     <div class="grupo">
-      <label for="archivo">Subir canción (MP3, WAV, M4A u OGG)</label>
-      <input type="file" id="archivo" accept="audio/*,.mp3,.wav,.m4a,.ogg">
+      <label for="archivo">Subir canción</label>
+      <!-- Sin «accept» a propósito: en Android el filtro dejaba el selector vacío («Sin elementos»).
+           Se muestran todos los archivos y se valida después de elegir (ver main.js). -->
+      <input type="file" id="archivo">
     </div>
 
     <form id="form-tono" class="grupo" novalidate>

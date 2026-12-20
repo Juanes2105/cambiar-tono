@@ -44,10 +44,18 @@ Debajo hay un mensaje que la aplicación lee en voz alta cada vez que algo cambi
 ### 1. Subir la canción
 
 1. Toca dos veces el botón "Subir canción".
-2. Se abre el selector de archivos. Busca tu canción y tócala dos veces.
-   Sirven archivos MP3, WAV, M4A y OGG.
-3. Escucharás: "Canción cargada", el nombre y la duración.
+2. Se abre el selector de archivos, con todos los archivos del celular.
+   En iPhone primero aparece un menú: elige "Elegir archivo" para abrir la app Archivos.
+   En Android puede abrirse directamente la lista de archivos, o un menú donde eliges "Archivos".
+3. Busca tu canción y tócala dos veces.
+   Sirven MP3, WAV, M4A, OGG, las notas de voz de WhatsApp y casi cualquier archivo de audio.
+4. Escucharás: "Canción cargada", el nombre y la duración.
    El cursor pasa solo al campo de semitonos.
+
+Si eliges algo que no es una canción, como una foto o un PDF, escucharás:
+"Carga fallida", el nombre del archivo, y "Elige otro archivo".
+El cursor vuelve al botón "Subir canción".
+Si ya tenías una canción cargada, no se pierde y sigue con el mismo tono.
 
 Importante: solo puedes usar canciones guardadas como archivo en tu celular,
 por ejemplo en la app Archivos, en Descargas o recibidas por WhatsApp.

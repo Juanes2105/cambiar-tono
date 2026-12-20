@@ -17,6 +17,7 @@ const worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'modu
 
 const s = {
   nombre: '',          // nombre del archivo sin extensión
+  nombreArchivo: '',   // nombre completo, para los anuncios
   duracion: 0,         // segundos
   cargada: false,
   ocupado: false,      // procesando o cargando
@@ -127,12 +128,12 @@ async function conAvisos(promesa) {
 // ---------- Datos de audio ----------
 let original = null; // { left, right, mono }
 
-async function procesar(semitonos) {
+async function procesar(semitonos, fuente = original) {
   // Copias, porque se transfieren al worker y el original se conserva.
-  const left = original.left.slice();
-  const right = original.mono ? null : original.right.slice();
+  const left = fuente.left.slice();
+  const right = fuente.mono ? null : fuente.right.slice();
   const transfer = right ? [left.buffer, right.buffer] : [left.buffer];
-  const r = await conAvisos(pedir({ type: 'procesar', left, right, mono: original.mono, semitonos, sampleRate: SAMPLE_RATE }, transfer));
+  const r = await conAvisos(pedir({ type: 'procesar', left, right, mono: fuente.mono, semitonos, sampleRate: SAMPLE_RATE }, transfer));
   detener();
   if (s.wavUrl) URL.revokeObjectURL(s.wavUrl);
   s.wavBlob = r.wav;
@@ -157,48 +158,48 @@ inputArchivo.addEventListener('change', async () => {
   const archivo = inputArchivo.files && inputArchivo.files[0];
   if (!archivo) return;
   if (s.ocupado) { anunciar(motivoDesactivado()); return; }
-  detener();
-  s.ocupado = true;
-  actualizarBotones();
-  anunciar(`Cargando ${archivo.name}…`);
-  let buffer;
-  try {
-    buffer = await decodificar(await archivo.arrayBuffer());
-  } catch (err) {
-    // Si falla, se conserva la canción anterior (si había una).
+
+  // El selector muestra todos los archivos; aquí se comprueba si es audio intentando decodificarlo.
+  // Si falla, la canción anterior (y su tono) quedan exactamente como estaban.
+  const fallo = (err) => {
     console.error(err);
     inputArchivo.value = '';
     s.ocupado = false;
     actualizarBotones();
     inputArchivo.focus();
-    anunciarError(`Error: no se pudo leer ${archivo.name}. Prueba con un archivo MP3, WAV, M4A u OGG.`
-      + (s.cargada ? ` Sigue cargada la canción anterior: ${s.nombre}.` : ''));
+    anunciarError(`Carga fallida. «${archivo.name}» no es una canción o no se puede leer. Elige otro archivo.`
+      + (s.cargada ? ` Sigue cargada la canción anterior, «${s.nombreArchivo}».` : ''));
+  };
+
+  detener();
+  s.ocupado = true;
+  actualizarBotones();
+  anunciar(`Cargando ${archivo.name}…`);
+  let nueva;
+  try {
+    const buffer = await decodificar(await archivo.arrayBuffer());
+    if (!buffer || buffer.length === 0 || buffer.numberOfChannels === 0) throw new Error('Audio vacío');
+    const mono = buffer.numberOfChannels === 1;
+    nueva = {
+      fuente: { left: buffer.getChannelData(0), right: mono ? null : buffer.getChannelData(1), mono },
+      duracion: buffer.duration,
+    };
+    await procesar(0, nueva.fuente);
+  } catch (err) {
+    fallo(err);
     return;
   }
-  try {
-    const mono = buffer.numberOfChannels === 1;
-    original = {
-      left: buffer.getChannelData(0),
-      right: mono ? null : buffer.getChannelData(1),
-      mono,
-    };
-    s.nombre = archivo.name.replace(/\.[^.]+$/, '') || 'cancion';
-    s.duracion = buffer.duration;
-    campo.value = '0';
-    campo.removeAttribute('aria-invalid');
-    await procesar(0);
-    s.cargada = true; s.ocupado = false;
-    actualizarBotones();
-    campo.focus();
-    anunciar(`Canción cargada: ${archivo.name}, duración ${textoDuracion(s.duracion)}.`);
-  } catch (err) {
-    console.error(err);
-    original = null;
-    s.ocupado = false; s.cargada = false;
-    actualizarBotones();
-    inputArchivo.focus();
-    anunciarError(`Error: no se pudo procesar ${archivo.name}. Prueba con otro archivo.`);
-  }
+  // Todo salió bien: recién ahora se reemplaza la canción anterior.
+  original = nueva.fuente;
+  s.nombre = archivo.name.replace(/\.[^.]+$/, '') || 'cancion';
+  s.nombreArchivo = archivo.name;
+  s.duracion = nueva.duracion;
+  campo.value = '0';
+  campo.removeAttribute('aria-invalid');
+  s.cargada = true; s.ocupado = false;
+  actualizarBotones();
+  campo.focus();
+  anunciar(`Canción cargada: ${archivo.name}, duración ${textoDuracion(s.duracion)}.`);
 });
 
 // ---------- Aplicar tono ----------

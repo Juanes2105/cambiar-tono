@@ -158,12 +158,51 @@ async function exportar(p, id) {
   ok(true, 'al terminar se anuncia "Reproducción terminada"');
   ok((await p.evaluate(() => document.getElementById('btn-reproducir').textContent)) === 'Reproducir', 'el botón vuelve a "Reproducir"');
 
-  // Archivo inválido
-  fs.writeFileSync(path.join(TMP, 'no-audio.mp3'), 'esto no es audio');
-  await p.setInputFiles('#archivo', path.join(TMP, 'no-audio.mp3'));
-  await p.waitForFunction(() => document.getElementById('alerta').textContent.length > 0);
-  ok((await foco(p)) === 'archivo' && (await estado(p)) === '', 'archivo inválido: ' + await alerta(p));
-  ok(await p.evaluate(() => !document.getElementById('btn-reproducir').hasAttribute('aria-disabled')), 'tras el error se conserva la canción anterior');
+  // ---------- Archivos que no son audio y .opus ----------
+  const msgFallo = (n) => `Carga fallida. «${n}» no es una canción o no se puede leer. Elige otro archivo.`;
+  async function elegirInvalido(pagina, nombre) {
+    await pagina.setInputFiles('#archivo', path.join(TMP, nombre));
+    await pagina.waitForFunction(() => document.getElementById('alerta').textContent.length > 0);
+    return pagina.evaluate(() => ({
+      alerta: document.getElementById('alerta').textContent,
+      foco: document.activeElement.id,
+      estado: document.getElementById('estado').textContent,
+      play: document.getElementById('btn-reproducir').getAttribute('aria-disabled'),
+      campo: document.getElementById('semitonos').value,
+    }));
+  }
+  {
+    // Página nueva, sin canción cargada.
+    const p2 = await ctx.newPage();
+    await p2.goto(URL_APP);
+    ok(await p2.evaluate(() => !document.getElementById('archivo').hasAttribute('accept')), 'el selector no filtra tipos (sin atributo accept)');
+    ok((await p2.textContent('label[for="archivo"]')) === 'Subir canción', 'etiqueta: "Subir canción"');
+    for (const f of ['foto.png', 'documento.pdf', 'no-audio.mp3']) {
+      const r = await elegirInvalido(p2, f);
+      ok(r.alerta === msgFallo(f) && r.foco === 'archivo' && r.estado === '' && r.play === 'true',
+        `sin canción, elegir ${f}: "${r.alerta}" (foco en ${r.foco})`);
+    }
+    // Nota de voz .opus
+    await p2.setInputFiles('#archivo', path.join(TMP, 'nota de voz.opus'));
+    await esperarEstado(p2, 'Canción cargada');
+    ok((await estado(p2)) === 'Canción cargada: nota de voz.opus, duración 8 segundos.', 'audio .opus: ' + await estado(p2));
+    // Con canción cargada y tono aplicado, elegir archivos inválidos no cambia nada.
+    await p2.fill('#semitonos', '-5'); await p2.press('#semitonos', 'Enter');
+    await esperarEstado(p2, 'Listo');
+    const srcAntes = await p2.evaluate(() => document.getElementById('reproductor').src);
+    for (const f of ['documento.pdf', 'foto.png']) {
+      const r = await elegirInvalido(p2, f);
+      ok(r.alerta === msgFallo(f) + ' Sigue cargada la canción anterior, «nota de voz.opus».' && r.foco === 'archivo'
+        && r.play === null && r.campo === '-5',
+        `con canción cargada, elegir ${f}: "${r.alerta}" (botones activos, campo ${r.campo})`);
+    }
+    ok((await p2.evaluate(() => document.getElementById('reproductor').src)) === srcAntes, 'se conserva el mismo audio procesado');
+    await axe(p2, 'tras carga fallida');
+    await p2.focus('#btn-wav');
+    const [d2] = await Promise.all([p2.waitForEvent('download'), p2.keyboard.press('Enter')]);
+    ok(d2.suggestedFilename() === 'nota de voz (-5 semitonos).wav', 'el tono aplicado se conserva al exportar: ' + d2.suggestedFilename());
+    await p2.close();
+  }
 
   // Foco visible: grosor del contorno
   await p.evaluate(() => document.getElementById('btn-aplicar').focus());

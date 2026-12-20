@@ -3,7 +3,7 @@
 Página web sencilla y accesible para cambiar el tono de una canción **sin cambiar su velocidad**.
 Funciona con lectores de pantalla (NVDA, JAWS, VoiceOver, TalkBack) y solo con el teclado.
 
-- Subes una canción (MP3, WAV, M4A u OGG).
+- Subes una canción: MP3, WAV, M4A, OGG, notas de voz de WhatsApp (.opus) o cualquier audio que el navegador sepa leer.
 - Escribes cuántos semitonos subirla o bajarla (de -12 a 12) y presionas Enter.
 - La escuchas y la exportas en WAV o MP3.
 
@@ -74,6 +74,10 @@ en la pantalla de inicio la descarga de archivos generados no es fiable.
 Safari solo abre el menú justo después de un toque; como el MP3 tarda en prepararse, a veces se anuncia
 «El MP3 está listo. Toca otra vez…». En Android y computadoras se usa la descarga normal (carpeta Descargas).
 
+- El selector de archivos no tiene atributo `accept`: con el filtro, Android abría «Recientes» vacío.
+  Se muestran todos los archivos y, al elegir uno, se intenta decodificar como audio. Si falla (foto, PDF,
+  archivo dañado), se anuncia «Carga fallida…» en la región asertiva, el foco vuelve a «Subir canción» y la
+  canción anterior se conserva con su tono.
 - La canción se decodifica a 44,1 kHz, se procesa **completa y sin conexión** y el resultado se guarda.
   “Reproducir” y “Exportar WAV” usan exactamente ese mismo archivo.
 - La salida se recorta o rellena al número exacto de muestras de la original: **la duración exportada es idéntica**.
@@ -93,7 +97,8 @@ npm test
 Construye la página y, con Chromium, comprueba (`test/e2e.cjs`): axe-core sin infracciones (WCAG 2.2 A/AA/AAA y buenas
 prácticas) en tres estados, orden de tabulación, uso completo con teclado, todos los anuncios, errores,
 +12/-12 semitonos (frecuencia medida: 440 Hz → 880 Hz y 220 Hz), duración exportada igual a la original
-y carga de MP3, OGG y M4A. Necesita `ffmpeg` instalado.
+carga de MP3, OGG, M4A y Opus (.opus), y archivos que no son audio (imagen, PDF, texto con extensión .mp3)
+con y sin canción cargada. Necesita `ffmpeg` instalado.
 
 Además `test/pwa.cjs` publica la versión construida en una subcarpeta (como GitHub Pages) y comprueba:
 manifiesto válido, que Chrome la considere instalable, íconos, caché completa, uso sin internet (cargar,
